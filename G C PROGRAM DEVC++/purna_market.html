@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Purna Market - Hetauda-7</title>
+  <style>
+    :root { --primary: #2e7d32; --accent: #f57c00; --light: #f4f6f8; --dark: #1b5e20; --danger: #c62828; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--light); color: #333; line-height: 1.6; }
+    header { background: var(--dark); color: white; padding: 1.5rem 2rem; text-align: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    header h1 { font-size: 2.2rem; margin-bottom: 0.3rem; }
+    header p { opacity: 0.9; font-size: 1rem; }
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+    .hero { background: white; padding: 2rem; border-radius: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 2rem; }
+    .hero h2 { color: var(--primary); margin-bottom: 0.5rem; }
+    .badge { background: #e8f5e9; color: var(--primary); padding: 4px 12px; border-radius: 15px; font-weight: bold; display: inline-block; margin-top: 10px; }
+    .search-bar { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 1rem; margin-bottom: 1rem; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1.5rem; justify-content: center; }
+    .btn-filter { padding: 8px 16px; border: none; background: white; border: 1px solid var(--primary); color: var(--primary); border-radius: 20px; cursor: pointer; transition: 0.3s; }
+    .btn-filter.active, .btn-filter:hover { background: var(--primary); color: white; }
+    .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+    @media(max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+    .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.2rem; }
+    .card { background: white; border-radius: 8px; padding: 1rem; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center; border: 1px solid #eee; display: flex; flex-direction: column; justify-content: space-between; }
+    .product-img { width: 100%; height: 180px; object-fit: contain; border-radius: 6px; margin-bottom: 0.8rem; background: #fafafa; padding: 5px; }
+    .card h4 { margin-bottom: 0.5rem; color: #222; font-size: 1rem; height: 2.8rem; display: flex; align-items: center; justify-content: center; }
+    .price { font-weight: bold; color: var(--accent); font-size: 1.1rem; margin: 0.5rem 0; }
+    .btn-add { background: var(--primary); color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; width: 100%; font-weight: bold; }
+    .btn-add:hover { background: var(--dark); }
+    .sidebar { background: white; padding: 1.5rem; border-radius: 8px; height: fit-content; box-shadow: 0 2px 5px rgba(0,0,0,0.05); position: sticky; top: 100px; }
+    .cart-item { padding: 10px 0; border-bottom: 1px dashed #ddd; font-size: 0.92rem; }
+    .cart-item-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; color: #222; }
+    .cart-item-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .qty-group { display: inline-flex; align-items: center; gap: 6px; background: #f1f3f5; border-radius: 5px; padding: 2px 6px; }
+    .btn-qty { border: none; background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-weight: bold; line-height: 1; }
+    .btn-qty:hover { background: var(--dark); }
+    .qty-val { min-width: 22px; text-align: center; font-weight: bold; }
+    .btn-remove { border: none; background: #ffebee; color: var(--danger); padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
+    .btn-remove:hover { background: var(--danger); color: white; }
+    .cart-total { font-weight: bold; font-size: 1.2rem; margin-top: 1rem; color: var(--dark); text-align: right; }
+    .member-box { margin-top: 1.2rem; padding-top: 1rem; border-top: 2px solid #eee; }
+    .member-box h4 { color: var(--dark); margin-bottom: 0.4rem; font-size: 1rem; }
+    .member-note { font-size: 0.8rem; color: #666; margin-bottom: 0.6rem; }
+    .field-group { margin-bottom: 0.65rem; }
+    .field-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 3px; color: #333; }
+    .req { color: var(--danger); }
+    .field-input { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 0.9rem; background: white; }
+    .field-input:focus { outline: none; border-color: var(--primary); }
+    .btn-preset { background: #e8f5e9; color: var(--dark); border: 1px solid #c8e6c9; padding: 4px 8px; border-radius: 4px; font-size: 0.78rem; cursor: pointer; margin-top: 4px; }
+    .btn-preset:hover { background: #c8e6c9; }
+    .btn-checkout { background: #25d366; color: white; border: none; padding: 12px; width: 100%; border-radius: 6px; font-weight: bold; margin-top: 0.8rem; cursor: pointer; text-decoration: none; display: block; text-align: center; font-size: 1rem; }
+    .btn-checkout:hover { background: #1ebe5d; }
+    .btn-clear { background: transparent; color: #666; border: 1px solid #ccc; padding: 7px; width: 100%; border-radius: 6px; font-size: 0.85rem; margin-top: 0.5rem; cursor: pointer; }
+    .btn-clear:hover { background: #f1f1f1; color: #222; }
+    .status-msg { margin-top: 8px; font-size: 0.85rem; color: var(--danger); min-height: 18px; }
+    .info-section { background: white; padding: 2rem; border-radius: 10px; margin-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .info-section a { color: var(--primary); font-weight: 600; text-decoration: none; }
+    .info-section a:hover { text-decoration: underline; }
+    @media(max-width: 600px) { .info-section { grid-template-columns: 1fr; } }
+    footer { text-align: center; padding: 1.5rem; background: var(--dark); color: white; margin-top: 3rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Purna Market</h1>
+    <p>Your Neighborhood Grocery & Departmental Store in Hetauda-7</p>
+  </header>
+  <div class="container">
+    <div class="hero">
+      <h2>Welcome to Purna Market</h2>
+      <p>Quality daily essentials, fresh groceries, and household goods at honest prices.</p>
+      <span class="badge">Location: Near Ward Office, Hetauda-7, Makwanpur</span>
+    </div>
+    <input type="text" id="search" class="search-bar" placeholder="Search products (e.g., Rice, Chamal, Sunflower, Milk)..." onkeyup="filterProducts()">
+    <div class="filters">
+      <button class="btn-filter active" onclick="filterCategory('all', this)">All Products</button>
+      <button class="btn-filter" onclick="filterCategory('groceries', this)">Groceries</button>
+      <button class="btn-filter" onclick="filterCategory('dairy', this)">Dairy & Snacks</button>
+    </div>
+    <div class="main-grid">
+      <div class="products" id="product-list"></div>
+      <div class="sidebar">
+        <h3>Your Shopping List</h3>
+        <div id="cart-items"><p style="color:#888; font-style:italic; margin-top:10px;">No items added yet.</p></div>
+        <div class="cart-total">Total: Rs. <span id="cart-total-price">0</span></div>
+
+        <div class="member-box">
+          <h4>Customer / Member Info</h4>
+          <p class="member-note">Saved on this browser for faster repeat orders.</p>
+          <div class="field-group">
+            <label for="cust-name">Full Name <span class="req">*</span></label>
+            <input type="text" id="cust-name" class="field-input" placeholder="Enter your name" oninput="saveMemberInfo()">
+          </div>
+          <div class="field-group">
+            <label for="cust-phone">Phone Number <span class="req">*</span></label>
+            <input type="tel" id="cust-phone" class="field-input" placeholder="e.g. 98XXXXXXXX" oninput="saveMemberInfo()">
+          </div>
+          <div class="field-group">
+            <label for="cust-address">Delivery Address / Landmark <span class="req">*</span></label>
+            <input type="text" id="cust-address" class="field-input" placeholder="House/Tole, Hetauda-7" oninput="saveMemberInfo()">
+            <button type="button" class="btn-preset" onclick="fillDefaultLocation()">Use Default: Hetauda-7</button>
+          </div>
+          <div class="field-group">
+            <label for="cust-member-id">Member ID / Delivery Note (Optional)</label>
+            <input type="text" id="cust-member-id" class="field-input" placeholder="Member # or preferred time" oninput="saveMemberInfo()">
+          </div>
+          <div class="field-group">
+            <label for="wa-recipient">Send WhatsApp Order To</label>
+            <select id="wa-recipient" class="field-input" onchange="saveMemberInfo()">
+              <option value="store">Store (9855069567)</option>
+              <option value="rijan">Rijan (9815518120)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="order-status" class="status-msg"></div>
+        <button type="button" class="btn-checkout" onclick="sendWhatsApp()">Order via WhatsApp</button>
+        <button type="button" class="btn-clear" onclick="clearCart()">Clear Shopping List</button>
+      </div>
+    </div>
+    <div class="info-section">
+      <div>
+        <h3>Store Information</h3>
+        <p style="margin-top:10px;"><strong>Address:</strong> Near Ward Office, Hetauda-7, Makwanpur</p>
+        <p><strong>Business Hours:</strong> 6:30 AM - 10:30 PM (Daily)</p>
+        <p><strong>Store Contact:</strong> <a href="tel:9855069567">9855069567</a></p>
+        <p><strong>Rijan Contact:</strong> <a href="tel:9815518120">9815518120</a></p>
+      </div>
+      <div>
+        <h3>Send Quick Inquiry</h3>
+        <form onsubmit="event.preventDefault(); alert('Thank you! We will get back to you shortly.');">
+          <input type="text" placeholder="Your Name" required style="width:100%; padding:8px; margin:8px 0; border:1px solid #ccc; border-radius:4px;">
+          <textarea placeholder="Message / Custom Order Details" required style="width:100%; padding:8px; margin:8px 0; border:1px solid #ccc; border-radius:4px; height:70px;"></textarea>
+          <button type="submit" style="background:var(--primary); color:white; border:none; padding:8px 16px; border-radius:4px; cursor:pointer;">Submit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <p>&copy; 2026 Purna Market | Hetauda-7, Makwanpur, Nepal</p>
+  </footer>
+  <script>
+    const STORE_PHONE = "9855069567";
+    const RIJAN_PHONE = "9815518120";
+    const products = [
+      { id: 1, name: 'Solti Jeera Masino Rice - Gyan Chamal (25kg)', price: 2500, cat: 'groceries', img: 'product image/solti jeera chamal 25g.jpeg' },
+      { id: 2, name: 'Urja Chamal (25kg)', price: 2525, cat: 'groceries', img: 'product image/urja jeera rice 25kg.jpeg' },
+      { id: 3, name: 'Newari Chamal (20kg)', price: 3675, cat: 'groceries', img: 'product image/newari long chamal 20kg.jpeg' },
+      { id: 4, name: 'Ripuraj Sonasakkti', price: 2650, cat: 'groceries', img: 'product image/ripuraj sonamsikka 20kg.jpeg' },
+      { id: 5, name: 'Bhansaghar Rato Jeera (20kg)', price: 2390, cat: 'groceries', img: 'product image/bhansaghar chamal 25kg.jpeg' },
+      { id: 6, name: 'Nepali Chulo Chamal (25kg)', price: 2490, cat: 'groceries', img: 'product image/nepali chulo chamal 25kg.jpeg' },
+      { id: 7, name: 'Milk (500ml)', price: 50, cat: 'dairy', img: 'product image/milk 500ml.jpeg' },
+      { id: 8, name: 'Normal Sunflower Oil (1ltr)', price: 290, cat: 'groceries', img: 'product image/normal sunflower.jpeg' },
+      { id: 9, name: 'Sunflow Refined Sunflower Oil (1ltr)', price: 300, cat: 'groceries', img: 'product image/sunflow 1ltr.jpeg' },
+      { id: 10, name: 'Fortune Sunflower Refined Oil (5L - High Quality)', price: 2105, cat: 'groceries', img: 'product image/fortune 5ltr.jpeg' },
+      { id: 11, name: 'Fortune Sunflower Refined Oil (1ltr - High Quality)', price: 420, cat: 'groceries', img: 'product image/fortune 1ltr.jpeg' }
+    ];
+    let cart = [];
+    function setStatus(msg) {
+      document.getElementById('order-status').innerText = msg;
+    }
+    function renderProducts(items) {
+      const list = document.getElementById('product-list');
+      list.innerHTML = items.map(p => `
+        <div class="card">
+          <img src="${p.img}" alt="${p.name}" class="product-img" onerror="this.src='https://via.placeholder.com/200?text=Purna+Market'">
+          <h4>${p.name}</h4>
+          <div class="price">Rs. ${p.price}</div>
+          <button type="button" class="btn-add" onclick="addToCart(${p.id})">+ Add to List</button>
+        </div>
+      `).join('');
+    }
+    function addToCart(id) {
+      const prod = products.find(p => p.id === id);
+      const existing = cart.find(c => c.id === id);
+      if (existing) { existing.qty += 1; } else { cart.push({ ...prod, qty: 1 }); }
+      setStatus('');
+      updateCart();
+    }
+    function changeQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(c => c.id !== id);
+      }
+      setStatus('');
+      updateCart();
+    }
+    function removeItem(id) {
+      cart = cart.filter(c => c.id !== id);
+      setStatus('');
+      updateCart();
+    }
+    function clearCart() {
+      cart = [];
+      setStatus('');
+      updateCart();
+    }
+    function updateCart() {
+      const cartContainer = document.getElementById('cart-items');
+      if (cart.length === 0) {
+        cartContainer.innerHTML = '<p style="color:#888; font-style:italic;">No items added yet.</p>';
+        document.getElementById('cart-total-price').innerText = '0';
+        return;
+      }
+      let total = 0;
+      cartContainer.innerHTML = cart.map(item => {
+        const subtotal = item.price * item.qty;
+        total += subtotal;
+        return `
+          <div class="cart-item">
+            <div class="cart-item-top">
+              <span>${item.name}</span>
+              <span>Rs. ${subtotal}</span>
+            </div>
+            <div class="cart-item-controls">
+              <div class="qty-group">
+                <button type="button" class="btn-qty" onclick="changeQty(${item.id}, -1)">-</button>
+                <span class="qty-val">${item.qty}</span>
+                <button type="button" class="btn-qty" onclick="changeQty(${item.id}, 1)">+</button>
+              </div>
+              <button type="button" class="btn-remove" onclick="removeItem(${item.id})">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('cart-total-price').innerText = total;
+    }
+    function saveMemberInfo() {
+      const info = {
+        name: document.getElementById('cust-name').value,
+        phone: document.getElementById('cust-phone').value,
+        address: document.getElementById('cust-address').value,
+        memberId: document.getElementById('cust-member-id').value,
+        recipient: document.getElementById('wa-recipient').value
+      };
+      localStorage.setItem('purnaMarketMember', JSON.stringify(info));
+    }
+    function loadMemberInfo() {
+      const saved = localStorage.getItem('purnaMarketMember');
+      if (!saved) return;
+      try {
+        const info = JSON.parse(saved);
+        if (info.name) document.getElementById('cust-name').value = info.name;
+        if (info.phone) document.getElementById('cust-phone').value = info.phone;
+        if (info.address) document.getElementById('cust-address').value = info.address;
+        if (info.memberId) document.getElementById('cust-member-id').value = info.memberId;
+        if (info.recipient) document.getElementById('wa-recipient').value = info.recipient;
+      } catch (e) {}
+    }
+    function fillDefaultLocation() {
+      const addrInput = document.getElementById('cust-address');
+      addrInput.value = 'Near Ward Office, Hetauda-7, Makwanpur';
+      saveMemberInfo();
+    }
+    function filterProducts() {
+      const term = document.getElementById('search').value.toLowerCase();
+      const filtered = products.filter(p => p.name.toLowerCase().includes(term));
+      renderProducts(filtered);
+    }
+    function filterCategory(cat, btn) {
+      document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (cat === 'all') { renderProducts(products); }
+      else { renderProducts(products.filter(p => p.cat === cat)); }
+    }
+    function sendWhatsApp() {
+      const name = document.getElementById('cust-name').value.trim();
+      const custPhone = document.getElementById('cust-phone').value.trim();
+      const address = document.getElementById('cust-address').value.trim();
+      const memberId = document.getElementById('cust-member-id').value.trim();
+      const recipient = document.getElementById('wa-recipient').value;
+
+      if (cart.length === 0) {
+        setStatus('Please add at least one product before ordering.');
+        return;
+      }
+      if (!name) {
+        setStatus('Please enter your full name.');
+        document.getElementById('cust-name').focus();
+        return;
+      }
+      if (!custPhone) {
+        setStatus('Please enter your phone number.');
+        document.getElementById('cust-phone').focus();
+        return;
+      }
+      if (!address) {
+        setStatus('Please enter your delivery address or landmark.');
+        document.getElementById('cust-address').focus();
+        return;
+      }
+
+      setStatus('');
+      const targetPhone = recipient === 'rijan' ? RIJAN_PHONE : STORE_PHONE;
+      let msg = 'Hello Purna Market, I would like to place an order:\n\n';
+      msg += `Customer Name: ${name}\n`;
+      msg += `Phone: ${custPhone}\n`;
+      msg += `Address: ${address}\n`;
+      if (memberId) { msg += `Member ID / Note: ${memberId}\n`; }
+      msg += '\nItems:\n';
+      cart.forEach(i => { msg += `- ${i.name} x${i.qty} = Rs. ${i.price * i.qty}\n`; });
+      msg += `\nTotal: Rs. ${document.getElementById('cart-total-price').innerText}`;
+      const url = `https://wa.me/977${targetPhone}?text=` + encodeURIComponent(msg);
+      window.open(url, '_blank');
+    }
+    loadMemberInfo();
+    renderProducts(products);
+  </script>
+</body>
+</html>
